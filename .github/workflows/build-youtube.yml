@@ -29,12 +29,13 @@ jobs:
         run: npm install -g pake-cli
 
       - name: Build Pake App
-        run: pake "https://youtube.com" --name "youtube-h264" --inject "./force-h264.js" --platform "linux"
+        run: |
+          mkdir -p out
+          pake "https://youtube.com" --name "youtube-h264" --inject "./force-h264.js" --targets deb --download-dir "$GITHUB_WORKSPACE/out"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: youtube-h264-linux
-          path: |
-            *.deb
-            *.AppImage
+          path: out/*
+          if-no-files-found: error
