@@ -30,8 +30,17 @@ jobs:
 
       - name: Build Pake App
         run: |
+          pake "https://youtube.com" --name "youtube-h264" --inject "./force-h264.js" --targets deb
+
+      - name: Locate built files
+        run: |
+          echo "--- searching for packages ---"
+          find / \( -name "*.deb" -o -name "*.AppImage" -o -name "*.rpm" \) -newer force-h264.js -not -path "*/node_modules/*" -not -path "/proc/*" 2>/dev/null | head -20
+          echo "--- cwd listing ---"
+          ls -la
           mkdir -p out
-          pake "https://youtube.com" --name "youtube-h264" --inject "./force-h264.js" --targets deb --download-dir "$GITHUB_WORKSPACE/out"
+          find / -name "youtube-h264*" -type f -not -path "/proc/*" -not -path "*/node_modules/*" -exec cp -v {} out/ \; 2>/dev/null || true
+          ls -la out
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
